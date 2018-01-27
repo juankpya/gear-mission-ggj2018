@@ -11,7 +11,7 @@ public class Cube : MonoBehaviour {
 
     public float RightLimit;
 
-    public GameObject[] PlayerModels; // 0= Monster Truck, 1 = Marcha 1, 2 = Marcha 2, 3 = Marcha 3, 4 = Marcha 4, 5 = Cohete
+    public GameObject[] PlayerModels; // 0= Monster Truck, 1 = Marcha 1, 2 = Marcha 2, 3 = Marcha 3, 4 = Marcha 4, 5 = Marcha 5, 6 = Cohete
 
     private int ActualState = 1;
 
@@ -101,7 +101,7 @@ public class Cube : MonoBehaviour {
             yield return null;
         }
 
-        if (ActualState != 5 && ActualState != 0)
+        if (ActualState != 6 && ActualState != 0)
         {
             ChangeModel(ActualState + 1);
         }
@@ -141,6 +141,9 @@ public class Cube : MonoBehaviour {
                 Speed = 8;
                 break;
             case 5:
+                Speed = 8;
+                break;
+            case 6:
                 Speed = 0;
                 Elevation = 60;
                 break;
