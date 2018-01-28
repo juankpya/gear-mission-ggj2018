@@ -5,6 +5,7 @@ using UnityEngine;
 public class MainMenu : MonoBehaviour {
 
     public bool isStart;
+    public bool isCredit;
     public bool isQuit;
     private AudioSource audio;
 
@@ -18,8 +19,15 @@ public class MainMenu : MonoBehaviour {
         if (isStart)
         {
             audio.Play();
-            Application.LoadLevel(1);
+            Application.LoadLevel(2);
         }
+
+        if (isCredit)
+        {
+            audio.Play();
+            Application.LoadLevel(4);
+        }
+
         if (isQuit)
         {
             audio.Play();
