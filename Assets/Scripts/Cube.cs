@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class Cube : MonoBehaviour {
     public float Speed;
+    public float offset;
 
     private float Elevation = 0;
 
@@ -25,16 +26,28 @@ public class Cube : MonoBehaviour {
 
     private CharacterController cc;
 
+    public static int gearCount = 0;
+    private int gearLimit = 300;
 
+    public GameObject camera;
+    public GameObject badParticles;
+    public GameObject goodParticles;
+
+    private bool inGame = true;
+
+    public AudioSource source;
+    public AudioClip clip;
 
 	// Use this for initialization
 	void Start () {
         cc = GetComponent<CharacterController>();
+
 	}
 	
 	// Update is called once per frame
 	void Update () {
         CheckState();
+        CheckGear();
         //transform.Translate(Input.GetAxis("Horizontal") * Speed/4 * Time.deltaTime , (Elevation * Time.deltaTime) * Time.deltaTime , Speed * Time.deltaTime);
         cc.Move(new Vector3(Input.GetAxis("Horizontal") * Speed / 2 * Time.deltaTime, (Elevation * Time.deltaTime) * Time.deltaTime, Speed * Time.deltaTime));
         if (Input.GetAxis("Horizontal") < 0)
@@ -51,6 +64,16 @@ public class Cube : MonoBehaviour {
         }
         float newX = Mathf.Clamp(transform.position.x, LeftLimit, RightLimit);
         transform.position = new Vector3(newX, transform.position.y, transform.position.z);
+
+        if(inGame){
+            if(transform.position.y > 35){
+                inGame = false;
+            Application.LoadLevel(3);
+            }
+        }
+            
+                
+
     }
 
     private void OnTriggerEnter(Collider other)
@@ -62,6 +85,7 @@ public class Cube : MonoBehaviour {
             other.gameObject.SetActive(false);
             if(ActualState != 0)
             {
+                camera.GetComponent<FollowPlayer>().ChangeSound(1);
                 PreState = ActualState;
             }
             ChangeModel(0);
@@ -72,24 +96,21 @@ public class Cube : MonoBehaviour {
         else if (other.gameObject.CompareTag("Obstacle"))
         {
             //Destroy(other.gameObject);
-            
+             GameObject badParticleNew = Instantiate(badParticles,this.transform.position, Quaternion.identity);
+                badParticleNew.transform.parent = gameObject.transform;
+                camera.GetComponent<ScreenShake>().setShake(2);
             other.gameObject.SetActive(false);
+
+            source.PlayOneShot(clip);
+            
             if (ActualState != 1 && ActualState != 0)
             {
                 ChangeModel(ActualState - 1);
+                gearCount = 0;
+               
             }
         }
 
-        else if (other.gameObject.CompareTag("Buffer"))
-        {
-            //Destroy(other.gameObject);
-
-            other.gameObject.SetActive(false);
-            StartCoroutine(Prueba());
-
-            
-
-        }
     }
 
     private IEnumerator Prueba()
@@ -104,6 +125,8 @@ public class Cube : MonoBehaviour {
         if (ActualState != 6 && ActualState != 0)
         {
             ChangeModel(ActualState + 1);
+            camera.GetComponent<FollowPlayer>().CreateLabel(ActualState - 1);
+    
         }
 
     }
@@ -119,34 +142,53 @@ public class Cube : MonoBehaviour {
 
     private void CheckState()
     {
+
         switch (ActualState)
         {
             case 0:
-                Speed = 10;
+                Speed = 10 * offset;
                 CountDown = CountDown + 1 * Time.deltaTime;
-                if (CountDown > 5){
+                if (CountDown > 12){
                     ChangeModel(PreState);
+                    camera.GetComponent<FollowPlayer>().ChangeSound(0);
                 }
                 break;
+                
             case 1:
-                Speed = 5;
+                Speed = 5 * offset;
+                gearLimit = 100;
+                
                 break;
             case 2:
-                Speed = 6;
+                Speed = 6 * offset;
+                gearLimit = 300;
                 break;
             case 3:
-                Speed = 7;
+                Speed = 7 * offset;
+                gearLimit = 500;
                 break;
             case 4:
-                Speed = 8;
+                Speed = 8 * offset;
+                gearLimit = 800;
                 break;
             case 5:
-                Speed = 8;
+                Speed = 9 * offset;
+                gearLimit = 1100;
                 break;
             case 6:
-                Speed = 0;
-                Elevation = 60;
+                Speed = 0 * offset;
+                Elevation = 300;
                 break;
         }
     }
+
+    private void CheckGear(){
+        if(gearCount > gearLimit){
+            gearCount = 0;
+            GameObject goodParticleNew = Instantiate(goodParticles,this.transform.position, Quaternion.identity);
+            goodParticleNew.transform.parent = gameObject.transform;
+            StartCoroutine(Prueba());
+        }
+    }
+
 }

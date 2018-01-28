@@ -25,7 +25,7 @@ public class MainMenu : MonoBehaviour {
         if (isCredit)
         {
             audio.Play();
-            Application.LoadLevel(4);
+            Application.LoadLevel(3);
         }
 
         if (isQuit)

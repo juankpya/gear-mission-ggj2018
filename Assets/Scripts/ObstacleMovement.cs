@@ -4,13 +4,14 @@ using UnityEngine;
 
 public class ObstacleMovement : MonoBehaviour {
 
-    public float Speed;
+    private float Speed;
 
     private CharacterController cc;
 
     // Use this for initialization
     void Start () {
         cc = GetComponent<CharacterController>();
+        Speed = Random.RandomRange(3,5);
     }
 	
 	// Update is called once per frame
