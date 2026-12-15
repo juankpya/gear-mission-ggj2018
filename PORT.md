@@ -56,10 +56,12 @@ Son valores de partida y no se han probado jugando.
 
 ## Cómo compilar
 
-1. Instalar **Unity Hub** y **Unity 6 LTS** con el módulo **Web Build Support**.
-2. Abrir esta carpeta con Unity 6 y aceptar la actualización del proyecto. Conviene hacerlo sobre la rama `port-web` y revisar los cambios antes de hacer commit.
-3. Menú **Port → 1. Configurar escenas y opciones Web**. Pone las seis escenas en el build, copia los vídeos a `Assets/StreamingAssets/Video` y configura la compresión Gzip con *Decompression Fallback*.
-4. Menú **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web`.
+1. Instalar **Unity Hub** y **Unity 6** con el módulo **Web Build Support** (probado con 6000.7.0f1), y **ffmpeg** en el `PATH` (por ejemplo, `winget install Gyan.FFmpeg`).
+2. Abrir esta carpeta con Unity 6 en la rama `port-web`. La actualización del proyecto ya está hecha y subida.
+3. Menú **Port → 1. Configurar escenas y opciones Web**. Pone las seis escenas en el build, convierte los vídeos a H.264 en `Assets/StreamingAssets/Video` y configura la compresión Gzip con *Decompression Fallback*.
+4. Menú **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 43 MB).
+
+Los vídeos originales están en MPEG-4 Part 2, que los navegadores no reproducen; por eso hace falta ffmpeg. Si no está, se copian tal cual y en el navegador no se verán.
 
 También se puede compilar sin abrir el editor:
 
@@ -67,11 +69,16 @@ También se puede compilar sin abrir el editor:
 & "C:\Program Files\Unity\Hub\Editor\<versión>\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod PortSetup.CompilarWeb -logFile build-web.log
 ```
 
+Para probarlo en local hay que servir `Builds/Web` por HTTP (abrir el `index.html` directamente no funciona), por ejemplo con `python -m http.server 8082 --bind 127.0.0.1 --directory Builds/Web`.
+
 La opción **Port → 2** reescribe en texto las escenas y prefabs, que en la jam se guardaron en binario, para poder ver sus cambios en git.
+
+## Qué se ha probado (2026-12-16)
+
+Build Web local en el navegador integrado (Chromium): intro, menú, selección de dificultad (botones y teclas 1/2/3), HUD de vidas y marcha, cambio de marcha, pausa (*Continuar*), choque que baja de marcha, pérdida de vidas, Game Over con la distancia, vuelta al menú y vídeo de créditos.
 
 ## Qué no está comprobado
 
-- **Nada de esto se ha compilado ni jugado todavía.** Se escribió sin Unity instalado.
-- Puede haber avisos o errores de la actualización a Unity 6 que solo aparecerán al abrir el proyecto.
-- Falta probar el equilibrio de las dificultades y la posición del marcador sobre la escena.
-- No se ha comprobado que los vídeos estén en un formato (H.264) que reproduzcan todos los navegadores.
+- El equilibrio de las dificultades: solo se ha jugado unos minutos.
+- Firefox, Safari y móviles.
+- *Reiniciar* y *Salir al menú* desde la pausa, el *power up* del *monster truck* y el cohete (corregidos en código, no vistos en partida).
