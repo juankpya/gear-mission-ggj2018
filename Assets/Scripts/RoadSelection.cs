@@ -14,7 +14,9 @@ public class RoadSelection : MonoBehaviour {
         audioSource = GetComponent<AudioSource>();
     }
 
-    void OnMouseUp()
+    // Port 2026: antes era OnMouseUp. Ahora la dificultad se elige con el panel de GameFlow;
+    // se deja como metodo publico por si se quiere volver a usar el rotulo 3D.
+    public void Activar()
     {
         if (audioSource != null) audioSource.Play();
 

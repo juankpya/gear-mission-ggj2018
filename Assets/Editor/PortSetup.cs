@@ -93,8 +93,41 @@ public static class PortSetup
                 Debug.LogError("[Port] No se encuentra el video " + origen);
                 continue;
             }
-            File.Copy(origen, destino, true);
+            // Los videos originales usan MPEG-4 Part 2 (mp4v), que los navegadores no decodifican
+            // (pantalla gris). Se convierten a H.264 + AAC con ffmpeg, que solo hace falta al compilar.
+            if (!ConvertirAH264(origen, destino))
+            {
+                Debug.LogError("[Port] No se pudo convertir " + origen + " (¿ffmpeg en el PATH?). Se copia tal cual y no se vera en navegador.");
+                File.Copy(origen, destino, true);
+            }
         }
         AssetDatabase.Refresh();
+    }
+
+    static bool ConvertirAH264(string origen, string destino)
+    {
+        try
+        {
+            var info = new System.Diagnostics.ProcessStartInfo("ffmpeg",
+                "-y -loglevel error -i \"" + Path.GetFullPath(origen) + "\" -c:v libx264 -pix_fmt yuv420p -crf 23 -preset medium " +
+                "-c:a aac -b:a 128k -movflags +faststart \"" + Path.GetFullPath(destino) + "\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
+            };
+            using (var p = System.Diagnostics.Process.Start(info))
+            {
+                string errores = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                if (p.ExitCode != 0) Debug.LogError("[Port] ffmpeg: " + errores);
+                return p.ExitCode == 0;
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("[Port] ffmpeg no disponible: " + e.Message);
+            return false;
+        }
     }
 }

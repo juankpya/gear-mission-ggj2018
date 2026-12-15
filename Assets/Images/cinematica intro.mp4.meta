@@ -1,13 +1,8 @@
 fileFormatVersion: 2
 guid: e0684c78b6365e541a1a30f1d12ec815
-timeCreated: 1517136109
-licenseType: Free
 VideoClipImporter:
   externalObjects: {}
-  serializedVersion: 2
-  useLegacyImporter: 0
-  quality: 0.5
-  isColorLinear: 0
+  serializedVersion: 3
   frameRange: 0
   startFrame: -1
   endFrame: -1

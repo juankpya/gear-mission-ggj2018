@@ -56,10 +56,35 @@ public class GameFlow : MonoBehaviour
 
     // ---------------------------------------------------------------- escenas
 
+    static int fotogramaUltimaCarga = -1;
+
     public static void CargarEscena(string nombre)
     {
+        // Evita cargar dos veces en el mismo fotograma (por ejemplo, tecla y clic a la vez).
+        if (Time.frameCount == fotogramaUltimaCarga) return;
+        fotogramaUltimaCarga = Time.frameCount;
         PonerPausa(false);
         SceneManager.LoadScene(nombre);
+    }
+
+    // Los botones del menu y de la dificultad son objetos 3D que usaban OnMouseUp. En el build
+    // Web de Unity 6 ese evento no llegaba, asi que el clic se resuelve aqui con un rayo
+    // (en todas las plataformas, para que se comporten igual).
+    static void ClicEnBoton3D()
+    {
+        var camaras = UnityEngine.Camera.allCameras;
+        System.Array.Sort(camaras, (a, b) => b.depth.CompareTo(a.depth));
+
+        foreach (var cam in camaras)
+        {
+            RaycastHit golpe;
+            if (!Physics.Raycast(cam.ScreenPointToRay(Input.mousePosition), out golpe, 1000f)) continue;
+
+            var menu = golpe.collider.GetComponentInParent<MainMenu>();
+            if (menu != null) { menu.Activar(); return; }
+            var seleccion = golpe.collider.GetComponentInParent<RoadSelection>();
+            if (seleccion != null) { seleccion.Activar(); return; }
+        }
     }
 
     public static void EmpezarPartida(Dificultad dificultad)
@@ -94,7 +119,7 @@ public class GameFlow : MonoBehaviour
             case GameSettings.Escenas.Menu:
                 if (EsWeb)
                 {
-                    foreach (var boton in FindObjectsByType<MainMenu>(FindObjectsSortMode.None))
+                    foreach (var boton in FindObjectsByType<MainMenu>())
                         if (boton.isQuit) boton.gameObject.SetActive(false);
                 }
                 break;
@@ -103,15 +128,38 @@ public class GameFlow : MonoBehaviour
         string video = VideoDeEscena(escena.name);
         if (EsWeb && video != null)
         {
-            foreach (var vp in FindObjectsByType<VideoPlayer>(FindObjectsSortMode.None))
+            // En el build Web el modo "plano lejano de camara" no llegaba a pintar el video
+            // (se veia el cielo gris). Se pinta en una textura y OnGUI la dibuja a pantalla completa.
+            if (texturaVideo == null) texturaVideo = new RenderTexture(1280, 720, 0);
+            var anterior = RenderTexture.active;
+            RenderTexture.active = texturaVideo;
+            GL.Clear(true, true, Color.black);
+            RenderTexture.active = anterior;
+            foreach (var vp in FindObjectsByType<VideoPlayer>())
             {
+                // Sin esto el video empieza detras del aviso de "haz clic" y el jugador se pierde el principio.
+                vp.playOnAwake = false;
                 vp.Stop();
                 vp.source = VideoSource.Url;
                 vp.url = Application.streamingAssetsPath + "/Video/" + video;
+                vp.renderMode = VideoRenderMode.RenderTexture;
+                vp.targetTexture = texturaVideo;
+                vp.aspectRatio = VideoAspectRatio.FitInside;
+                vp.errorReceived += (p, mensaje) => Debug.LogError("[Port] Error de video: " + mensaje);
+                videoActual = vp;
                 if (webDesbloqueado) vp.Play();
             }
+            foreach (var cam in UnityEngine.Camera.allCameras)
+            {
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Color.black;
+            }
         }
+        else videoActual = null;
     }
+
+    static RenderTexture texturaVideo;
+    static VideoPlayer videoActual;
 
     static void PrepararBotonDificultad(string nombreObjeto, Dificultad dificultad)
     {
@@ -153,6 +201,12 @@ public class GameFlow : MonoBehaviour
 
         string escena = EscenaActual;
 
+        // Solo en el menu principal. En la seleccion de dificultad se elige con los botones del
+        // panel o con 1/2/3: el clic en los rotulos 3D se colaba por detras del panel y podia
+        // empezar una dificultad distinta de la pulsada.
+        if (escena == GameSettings.Escenas.Menu && Input.GetMouseButtonUp(0))
+            ClicEnBoton3D();
+
         if (escena == GameSettings.Escenas.Juego)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
@@ -171,7 +225,7 @@ public class GameFlow : MonoBehaviour
     {
         webDesbloqueado = true;
         AudioListener.pause = EnPausa;
-        foreach (var vp in FindObjectsByType<VideoPlayer>(FindObjectsSortMode.None))
+        foreach (var vp in FindObjectsByType<VideoPlayer>())
             if (!string.IsNullOrEmpty(vp.url) || vp.clip != null) vp.Play();
     }
 
@@ -209,6 +263,12 @@ public class GameFlow : MonoBehaviour
         GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(escala, escala, 1f));
         float ancho = Screen.width / escala;
         float alto = AltoReferencia;
+
+        if (videoActual != null && texturaVideo != null)
+        {
+            GUI.DrawTexture(new Rect(0, 0, ancho, alto), Texture2D.blackTexture, ScaleMode.StretchToFill);
+            GUI.DrawTexture(new Rect(0, 0, ancho, alto), texturaVideo, ScaleMode.ScaleToFit, false);
+        }
 
         if (!Desbloqueado)
         {
@@ -272,13 +332,13 @@ public class GameFlow : MonoBehaviour
             if (GUI.Button(r, (i + 1) + ". " + p.nombre, estiloBoton)) EmpezarPartida((Dificultad)i);
             GUI.Label(new Rect(r.x, r.y + 46, bw, 40), p.descripcion, new GUIStyle(estiloTexto) { fontSize = 14 });
         }
-        GUI.Label(new Rect(0, alto - 24, ancho, 20), "Elige con el ratón o con las teclas 1, 2 y 3. Esc: volver al menú.", new GUIStyle(estiloTexto) { fontSize = 12 });
+        GUI.Label(new Rect(0, alto - 24, ancho, 20), "Elige con los botones o con las teclas 1, 2 y 3. Esc: volver al menú.", new GUIStyle(estiloTexto) { fontSize = 12 });
     }
 
     void DibujarGameOver(float ancho, float alto)
     {
         Panel(new Rect(0, alto - 90, ancho, 90), 0.6f);
         GUI.Label(new Rect(0, alto - 86, ancho, 40), "Distancia: " + GameSettings.UltimaDistancia + "   ·   " + GameSettings.Perfil.nombre, estiloTexto);
-        GUI.Label(new Rect(0, alto - 48, ancho, 36), "Pulsa una tecla para volver al menú", new GUIStyle(estiloTexto) { fontSize = 14 });
+        GUI.Label(new Rect(0, alto - 48, ancho, 36), "Pulsa Espacio o haz clic para volver al menú", new GUIStyle(estiloTexto) { fontSize = 14 });
     }
 }

@@ -23,7 +23,10 @@ public abstract class VideoScene : MonoBehaviour
 
     void AlTerminarVideo(VideoPlayer vp)
     {
-        Terminar();
+        // En navegador el aviso de fin puede llegar al parar o reanudar el video; solo
+        // cuenta si lleva un rato reproduciendose.
+        if (tiempo < 1f) return;
+        Terminar("fin del video");
     }
 
     protected virtual void Update()
@@ -32,14 +35,19 @@ public abstract class VideoScene : MonoBehaviour
         if (!GameFlow.Desbloqueado) return;
 
         tiempo += Time.unscaledDeltaTime;
-        bool saltar = tiempo > 0.5f && Input.anyKeyDown;
-        if (saltar || tiempo > DuracionMaxima) Terminar();
+        // En navegador la tecla o clic que desbloquea el audio puede volver a leerse
+        // como pulsacion un momento despues: se ignora lo de los 2 primeros segundos.
+        bool saltar = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space) ||
+                      Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
+        if (tiempo > 2f && saltar) Terminar("tecla");
+        else if (tiempo > DuracionMaxima) Terminar("tiempo maximo");
     }
 
-    void Terminar()
+    void Terminar(string motivo)
     {
         if (terminado) return;
         terminado = true;
+        Debug.Log("[Port] " + GetType().Name + ": " + motivo + " a los " + tiempo.ToString("0.0") + " s");
         GameFlow.CargarEscena(Siguiente);
     }
 }

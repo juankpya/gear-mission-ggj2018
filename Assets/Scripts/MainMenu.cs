@@ -12,7 +12,10 @@ public class MainMenu : MonoBehaviour {
         audioSource = GetComponent<AudioSource>();
     }
 
-    void OnMouseUp()
+    // Port 2026: antes era OnMouseUp, que no llega en el build Web. Ahora GameFlow detecta
+    // el clic con un rayo en todas las plataformas y llama aqui (asi tampoco se cuela un clic
+    // del panel de dificultad al texto 3D de detras).
+    public void Activar()
     {
         if (audioSource != null) audioSource.Play();
 

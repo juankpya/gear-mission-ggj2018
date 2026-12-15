@@ -19,3 +19,7 @@
 /[Aa]ssets/StreamingAssets/Video/
 /[Aa]ssets/StreamingAssets/Video.meta
 *.log
+# Generado por Unity al compilar para Web (Burst)
+/Data/
+# Copias locales de sesiones de herramientas
+.claude/
