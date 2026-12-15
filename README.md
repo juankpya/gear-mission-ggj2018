@@ -5,7 +5,7 @@ Juego hecho en 48 horas en la **Global Game Jam 2018** (26–28 de enero de 2018
 > A car running free for an infinite world. Put marches to escape from this planet.
 > — descripción de la ficha original en globalgamejam.org
 
-Un coche recorre una carretera infinita que cambia de ciudad a desierto y a hielo. Acumular engranajes le sube de marcha (cinco coches distintos, cada uno más rápido y con un umbral mayor) hasta convertirse en un cohete; cuando el cohete sube lo bastante, salta la escena final. Chocar con un obstáculo baja una marcha; el *power-up* lo transforma durante cinco segundos en un *monster truck*. (Descrito a partir del código; no se ha jugado.)
+Un coche recorre una carretera infinita que cambia de ciudad a desierto y a hielo. Recorrer carretera sin chocar le sube de marcha (cinco coches distintos, cada uno más rápido y con un umbral mayor) hasta convertirse en un cohete; cuando el cohete sube lo bastante, salta la escena final. Chocar con un obstáculo o un coche baja una marcha; el *power-up* lo transforma durante unos 12 segundos en un *monster truck*. (Descrito a partir del código y de una partida de prueba con el ejecutable original, 2026-12-15.)
 
 ![Portada](Assets/Images/portada%20gear%20mission.png)
 
