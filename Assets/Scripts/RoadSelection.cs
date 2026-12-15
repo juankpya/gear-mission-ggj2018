@@ -1,35 +1,27 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+// Botones de la escena de dificultad (Easy / Medium / Hardcore).
+// En la jam el script estaba a medias y sin asignar; en el port lo anade GameFlow al cargar la escena.
 public class RoadSelection : MonoBehaviour {
 
     public bool isEasy;
     public bool isNormal;
     public bool isHardcore;
-    private AudioSource audio;
+    private AudioSource audioSource;
 
     private void Start()
     {
-        audio = GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     void OnMouseUp()
     {
-        if (isEasy)
-        {
-            audio.Play();
-            //Application.LoadLevel(1);
-        }
-        if (isNormal)
-        {
-            audio.Play();
-            //Application.Quit();
-        }
-        if (isHardcore)
-        {
-            audio.Play();
-            //Application.Quit();
-        }
+        if (audioSource != null) audioSource.Play();
+
+        Dificultad dificultad = Dificultad.Normal;
+        if (isEasy) dificultad = Dificultad.Facil;
+        else if (isHardcore) dificultad = Dificultad.Hardcore;
+
+        GameFlow.EmpezarPartida(dificultad);
     }
 }

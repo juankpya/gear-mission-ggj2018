@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,6 +47,9 @@ public class Controller : MonoBehaviour {
 
 	// Use this for initialization
 	void Start () {
+		// Port 2026: el marcador y los engranajes son static y no se reiniciaban al volver a jugar.
+		points = 0;
+		Cube.gearCount = 0;
 		itemSeed = Random.Range (1, 30);
 	}
 
@@ -71,13 +74,13 @@ public class Controller : MonoBehaviour {
 					InstantiateRightProps (roadModels[i].transform.position.z);
 				}
 
-				int rnd = Random.RandomRange (2, 4);
+				int rnd = Random.Range (2, 4);
 				if (changeMaterialCount >= rnd && currentBiome == 1) {
 					InstantiateLeftProps (roadModels[i].transform.position.z);
 					InstantiateRightProps (roadModels[i].transform.position.z);
 				}
 
-				rnd = Random.RandomRange (2, 4);
+				rnd = Random.Range (2, 4);
 				if (changeMaterialCount >= rnd && currentBiome == 2) {
 					InstantiateLeftProps (roadModels[i].transform.position.z);
 					InstantiateRightProps (roadModels[i].transform.position.z);
@@ -164,17 +167,17 @@ public class Controller : MonoBehaviour {
 		switch (currentBiome) {
 			case 0:
 				{
-					Instantiate (obstacles[0], new Vector3 (Random.RandomRange (-roadWidth, roadWidth + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
+					Instantiate (obstacles[0], new Vector3 (Random.Range (-roadWidth, roadWidth + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
 					break;
 				}
 			case 1:
 				{
-					Instantiate (obstacles[1], new Vector3 (Random.RandomRange (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
+					Instantiate (obstacles[1], new Vector3 (Random.Range (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
 					break;
 				}
 			case 2:
 				{
-					Instantiate (obstacles[2], new Vector3 (Random.RandomRange (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
+					Instantiate (obstacles[2], new Vector3 (Random.Range (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
 					break;
 				}
 		}
@@ -185,24 +188,24 @@ public class Controller : MonoBehaviour {
 		switch (rnd) {
 			case 0:
 				{
-					Instantiate (enemies[0], new Vector3 (Random.RandomRange (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
+					Instantiate (enemies[0], new Vector3 (Random.Range (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
 					break;
 				}
 			case 1:
 				{
-					Instantiate (enemies[1], new Vector3 (Random.RandomRange (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
+					Instantiate (enemies[1], new Vector3 (Random.Range (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
 					break;
 				}
 			case 2:
 				{
-					Instantiate (enemies[2], new Vector3 (Random.RandomRange (-roadWidth, roadWidth + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
+					Instantiate (enemies[2], new Vector3 (Random.Range (-roadWidth, roadWidth + 0.5f), 0, z + instanceSecurityDistance), Quaternion.Euler(0,180,0));
 					break;
 				}
 		}
 	}
 
 	private void InstantiateItem (float z) {
-		Instantiate (item, new Vector3 (Random.RandomRange (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
+		Instantiate (item, new Vector3 (Random.Range (-roadWidth, roadWidth  + 0.5f), 0, z + instanceSecurityDistance), Quaternion.identity);
 		itemCounter = 0f;
 		itemSeed = Random.Range (1, 30);
 	}
@@ -214,7 +217,6 @@ public class Controller : MonoBehaviour {
 		} else {
 			rnd = (int) Random.Range (1, 3);
 		}
-		Debug.Log ("create" + rnd);
 
 		switch (rnd) {
 			case 1:

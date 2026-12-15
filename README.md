@@ -1,5 +1,7 @@
 # Gear Mission — Global Game Jam 2018
 
+> **Rama `port-web`:** port del juego original para jugarlo en el navegador, hecho por Juan Carlos (juank) con ayuda de IA. Qué cambia, cómo compilarlo y los agradecimientos al equipo están en [PORT.md](PORT.md). El código original sin tocar está en la rama `original-ggj`.
+
 Juego hecho en 48 horas en la **Global Game Jam 2018** (26–28 de enero de 2018), en la sede **Game Jam ODB** de Córdoba (Casa de la Juventud). El tema de aquel año era *Transmission*.
 
 > A car running free for an infinite world. Put marches to escape from this planet.
@@ -50,7 +52,7 @@ Orden de escenas de la compilación (según `EditorBuildSettings`): `StartVideo`
 
 - `Assets/Standard Assets`: *Standard Assets* de Unity (CrossPlatformInput y Utility).
 - `Assets/CubeSpace`: paquete de efectos gratuito *CubeSpace Effects Free*.
-- 🔴 `Assets/Prefab/Metal Slug - Mission Complete.mp3`: una pista de la banda sonora de *Metal Slug*, **de SNK, no del equipo**. Está en el proyecto, así que se conserva por fidelidad, pero **no debe usarse ni mostrarse públicamente**. Esta es una razón más para mantener el repositorio privado.
+- 🔴 `Assets/Prefab/Metal Slug - Mission Complete.mp3`: una pista de la banda sonora de *Metal Slug*, **de SNK, no del equipo**. Está en el proyecto, así que se conserva por fidelidad, pero **no debe usarse ni mostrarse públicamente**. Esta es una razón más para mantener el repositorio privado. *En la rama `port-web` está sustituida por una fanfarria propia, y los Standard Assets que no se usaban se han quitado.*
 
 ## Equipo
 

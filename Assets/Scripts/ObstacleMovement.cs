@@ -11,7 +11,7 @@ public class ObstacleMovement : MonoBehaviour {
     // Use this for initialization
     void Start () {
         cc = GetComponent<CharacterController>();
-        Speed = Random.RandomRange(3,5);
+        Speed = Random.Range(3,5);
     }
 	
 	// Update is called once per frame

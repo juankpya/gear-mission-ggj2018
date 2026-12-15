@@ -1,12 +1,22 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+using System.Collections;
 using UnityEngine;
 
+// Jugador. Cambios del port 2026 (los campos publicos no cambian, para no romper el prefab):
+//  - Vidas y Game Over: chocar en marcha 1 quita una vida (GameFlow.PerderVida).
+//  - Distancia por marcha escalada segun la dificultad (GameSettings).
+//  - Tras el monster truck solo se sube UNA marcha aunque se pasara el umbral varias veces.
+//  - El cohete sube a velocidad constante (antes multiplicaba dos veces por Time.deltaTime y dependia de los FPS).
+//  - Al chocar se oculta el vehiculo entero, no solo el objeto del collider.
+//  - El contador de engranajes se reinicia al empezar cada partida.
 public class Cube : MonoBehaviour {
     public float Speed;
     public float offset;
 
+    // Unidades por segundo. Cuando el cohete despega se pone a VelocidadSubidaCohete.
     private float Elevation = 0;
+
+    // Lo que subia el cohete en la jam a 60 FPS (300 * dt * dt por fotograma = 5 u/s).
+    public const float VelocidadSubidaCohete = 5f;
 
     public float LeftLimit;
 
@@ -38,76 +48,109 @@ public class Cube : MonoBehaviour {
     public AudioSource source;
     public AudioClip clip;
 
-	// Use this for initialization
+    // Port 2026
+    public static Cube Instance { get; private set; }
+    private bool subidaPendiente = false;
+    private float invulnerableHasta = 0f;
+
+    public int Marcha { get { return ActualState; } }
+    public float ProgresoMarcha { get { return gearLimit > 0 ? Mathf.Clamp01((float)gearCount / gearLimit) : 0f; } }
+
 	void Start () {
         cc = GetComponent<CharacterController>();
-
+        Instance = this;
+        gearCount = 0;
 	}
-	
-	// Update is called once per frame
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
 	void Update () {
+        if (GameFlow.EnPausa) return;
+
         CheckState();
         CheckGear();
-        //transform.Translate(Input.GetAxis("Horizontal") * Speed/4 * Time.deltaTime , (Elevation * Time.deltaTime) * Time.deltaTime , Speed * Time.deltaTime);
-        cc.Move(new Vector3(Input.GetAxis("Horizontal") * Speed / 2 * Time.deltaTime, (Elevation * Time.deltaTime) * Time.deltaTime, Speed * Time.deltaTime));
-        if (Input.GetAxis("Horizontal") < 0)
+        float horizontal = Input.GetAxis("Horizontal");
+        cc.Move(new Vector3(horizontal * Speed / 2 * Time.deltaTime, Elevation * Time.deltaTime, Speed * Time.deltaTime));
+        if (horizontal < 0)
         {
             transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.Euler(new Vector3(0,-45,0)), Speed/2 * Time.deltaTime);
         }
-        else if (Input.GetAxis("Horizontal") > 0)
+        else if (horizontal > 0)
         {
             transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.Euler(new Vector3(0, 45, 0)), 1 * Speed/2 * Time.deltaTime);
         }
-        else if (Input.GetAxis("Horizontal") == 0)
+        else
         {
             transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.Euler(new Vector3(0, 0, 0)), 1 * Speed * Time.deltaTime);
         }
         float newX = Mathf.Clamp(transform.position.x, LeftLimit, RightLimit);
         transform.position = new Vector3(newX, transform.position.y, transform.position.z);
 
-        if(inGame){
-            if(transform.position.y > 35){
-                inGame = false;
-            Application.LoadLevel(3);
-            }
+        if (inGame && transform.position.y > 35)
+        {
+            inGame = false;
+            GameFlow.CargarEscena(GameSettings.Escenas.Final);
         }
-            
-                
+    }
 
+    // El collider puede estar en un hijo del vehiculo; se busca la raiz del obstaculo instanciado.
+    private static GameObject RaizDelObstaculo(Collider other)
+    {
+        var movil = other.GetComponentInParent<ObstacleMovement>();
+        if (movil != null) return movil.gameObject;
+        var autoDestroy = other.GetComponentInParent<AutoDestroy>();
+        if (autoDestroy != null) return autoDestroy.gameObject;
+        return other.gameObject;
     }
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.CompareTag("PowerUp"))
         {
-            //Destroy(other.gameObject);
-            CountDown = 0;
             other.gameObject.SetActive(false);
+            if (ActualState == 6) return; // el cohete ya ha despegado
+            CountDown = 0;
             if(ActualState != 0)
             {
                 camera.GetComponent<FollowPlayer>().ChangeSound(1);
                 PreState = ActualState;
             }
             ChangeModel(0);
-
-            
         }
 
         else if (other.gameObject.CompareTag("Obstacle"))
         {
-            //Destroy(other.gameObject);
-             GameObject badParticleNew = Instantiate(badParticles,this.transform.position, Quaternion.identity);
-                badParticleNew.transform.parent = gameObject.transform;
-                camera.GetComponent<ScreenShake>().setShake(2);
-            other.gameObject.SetActive(false);
+            GameObject obstaculo = RaizDelObstaculo(other);
+
+            if (Time.time < invulnerableHasta)
+            {
+                // Recien golpeado: se atraviesa el obstaculo sin otro castigo.
+                obstaculo.SetActive(false);
+                return;
+            }
+
+            GameObject badParticleNew = Instantiate(badParticles,this.transform.position, Quaternion.identity);
+            badParticleNew.transform.parent = gameObject.transform;
+            camera.GetComponent<ScreenShake>().setShake(2);
+            obstaculo.SetActive(false);
 
             source.PlayOneShot(clip);
-            
-            if (ActualState != 1 && ActualState != 0)
+
+            // Monster truck: aplasta sin castigo. Cohete: ya ha ganado.
+            if (ActualState == 0 || ActualState == 6) return;
+
+            invulnerableHasta = Time.time + GameSettings.InvulnerabilidadTrasChoque;
+            if (ActualState > 1)
             {
                 ChangeModel(ActualState - 1);
                 gearCount = 0;
-               
+            }
+            else
+            {
+                GameFlow.PerderVida();
             }
         }
 
@@ -117,8 +160,6 @@ public class Cube : MonoBehaviour {
     {
         while (ActualState == 0)
         {
-            //yield return new WaitUntil(() => ActualState != 0);
-
             yield return null;
         }
 
@@ -126,9 +167,8 @@ public class Cube : MonoBehaviour {
         {
             ChangeModel(ActualState + 1);
             camera.GetComponent<FollowPlayer>().CreateLabel(ActualState - 1);
-    
         }
-
+        subidaPendiente = false;
     }
 
     public void ChangeModel(int model)
@@ -138,6 +178,11 @@ public class Cube : MonoBehaviour {
         PlayerModels[model].gameObject.SetActive(true);
 
         ActualState = model;
+    }
+
+    private int Limite(int distanciaJam)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(distanciaJam * GameSettings.Perfil.multiplicadorDistancia));
     }
 
     private void CheckState()
@@ -153,38 +198,42 @@ public class Cube : MonoBehaviour {
                     camera.GetComponent<FollowPlayer>().ChangeSound(0);
                 }
                 break;
-                
+
             case 1:
                 Speed = 5 * offset;
-                gearLimit = 100;
-                
+                gearLimit = Limite(100);
                 break;
             case 2:
                 Speed = 6 * offset;
-                gearLimit = 300;
+                gearLimit = Limite(300);
                 break;
             case 3:
                 Speed = 7 * offset;
-                gearLimit = 500;
+                gearLimit = Limite(500);
                 break;
             case 4:
                 Speed = 8 * offset;
-                gearLimit = 800;
+                gearLimit = Limite(800);
                 break;
             case 5:
                 Speed = 9 * offset;
-                gearLimit = 1100;
+                gearLimit = Limite(1100);
                 break;
             case 6:
                 Speed = 0 * offset;
-                Elevation = 300;
+                Elevation = VelocidadSubidaCohete;
                 break;
         }
     }
 
     private void CheckGear(){
+        // Una sola subida pendiente a la vez: durante el monster truck el contador sigue
+        // sumando, y antes cada umbral superado lanzaba otra corrutina y al acabar el
+        // truck se subian varias marchas de golpe.
+        if (subidaPendiente || ActualState == 6) return;
         if(gearCount > gearLimit){
             gearCount = 0;
+            subidaPendiente = true;
             GameObject goodParticleNew = Instantiate(goodParticles,this.transform.position, Quaternion.identity);
             goodParticleNew.transform.parent = gameObject.transform;
             StartCoroutine(Prueba());

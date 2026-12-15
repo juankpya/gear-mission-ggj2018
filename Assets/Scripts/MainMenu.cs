@@ -1,5 +1,3 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MainMenu : MonoBehaviour {
@@ -7,31 +5,23 @@ public class MainMenu : MonoBehaviour {
     public bool isStart;
     public bool isCredit;
     public bool isQuit;
-    private AudioSource audio;
+    private AudioSource audioSource;
 
     private void Start()
     {
-        audio = GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
     }
 
     void OnMouseUp()
     {
+        if (audioSource != null) audioSource.Play();
+
+        // Port 2026: Start lleva a la seleccion de dificultad, que existia pero no estaba en el build.
         if (isStart)
-        {
-            audio.Play();
-            Application.LoadLevel(2);
-        }
-
-        if (isCredit)
-        {
-            audio.Play();
-            Application.LoadLevel(3);
-        }
-
-        if (isQuit)
-        {
-            audio.Play();
-            Application.Quit();
-        }
+            GameFlow.CargarEscena(GameSettings.Escenas.Seleccion);
+        else if (isCredit)
+            GameFlow.CargarEscena(GameSettings.Escenas.Final);
+        else if (isQuit)
+            GameFlow.Salir();
     }
 }

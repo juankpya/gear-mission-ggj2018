@@ -14,3 +14,8 @@
 *.pidb
 .vs/
 .vscode/
+
+# Port web: copias generadas por PortSetup y logs de compilacion
+/[Aa]ssets/StreamingAssets/Video/
+/[Aa]ssets/StreamingAssets/Video.meta
+*.log
