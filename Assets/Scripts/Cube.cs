@@ -73,7 +73,9 @@ public class Cube : MonoBehaviour {
         CheckState();
         CheckGear();
         float horizontal = Input.GetAxis("Horizontal");
-        cc.Move(new Vector3(horizontal * Speed / 2 * Time.deltaTime, Elevation * Time.deltaTime, Speed * Time.deltaTime));
+        // Port 2026: el avance se escala con la dificultad; el giro no, para que en Facil se esquive igual de rapido.
+        float avance = Speed * GameSettings.Perfil.multiplicadorVelocidad;
+        cc.Move(new Vector3(horizontal * Speed / 2 * Time.deltaTime, Elevation * Time.deltaTime, avance * Time.deltaTime));
         if (horizontal < 0)
         {
             transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.Euler(new Vector3(0,-45,0)), Speed/2 * Time.deltaTime);

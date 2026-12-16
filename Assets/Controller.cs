@@ -218,6 +218,10 @@ public class Controller : MonoBehaviour {
 			rnd = (int) Random.Range (1, 3);
 		}
 
+		// Port 2026: en las dificultades faciles algunos tramos llegan sin trafico.
+		if (rnd != 3 && Random.value > GameSettings.Perfil.probabilidadTrafico)
+			return;
+
 		switch (rnd) {
 			case 1:
 				{

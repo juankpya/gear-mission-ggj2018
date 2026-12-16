@@ -20,9 +20,10 @@ El juego muestra la misma nota, más corta, al pie del menú principal.
 
 - **Pausa:** `Esc` o `P` durante la partida. Opciones: *Continuar*, *Reiniciar partida* y *Salir al menú*; en el ejecutable de escritorio también *Salir del juego*.
 - **Vidas y Game Over:** en marcha 1 un choque quita una vida. En marchas superiores un choque baja una marcha, como en la jam. Sin vidas se llega a la pantalla de *Game Over*, que existía pero nunca entró en el build, y muestra la distancia recorrida.
-- **Dificultad:** *Start* lleva a la pantalla de dificultad, que también existía sin usar. Se elige con el ratón o con las teclas 1, 2 y 3.
+- **Dificultad:** *Start* lleva a la pantalla de dificultad, que también existía sin usar. Se elige con los botones del panel o con las teclas 1, 2 y 3. Cambia las vidas, lo que hay que recorrer en cada marcha, la velocidad de la partida y la cantidad de tráfico.
 - **Marcador:** muestra las vidas, la dificultad, la marcha y una barra de progreso hasta la siguiente marcha.
-- **Cinemáticas:** se pueden saltar con cualquier tecla y pasan solas al terminar el vídeo.
+- **Cinemáticas:** se pueden saltar con Espacio, Intro, Esc o un clic, y pasan solas al terminar el vídeo.
+- **Sonido:** botón *Sonido: SÍ / NO* arriba a la derecha en todas las pantallas, o la tecla M. Se recuerda entre partidas.
 - **Navegador:**
   - Una pantalla de «haz clic para empezar», porque el navegador no deja reproducir sonido hasta entonces.
   - Los vídeos se cargan por URL desde `StreamingAssets`, porque la plataforma Web no admite vídeos incrustados.
@@ -46,13 +47,16 @@ El juego muestra la misma nota, más corta, al pie del menú principal.
 
 Todo está en `Assets/Scripts/Port/GameSettings.cs`:
 
-| Dificultad | Vidas | Distancia por marcha |
-| :-- | :-: | :-: |
-| Fácil | 5 | 35 % de la original |
-| Normal | 3 | 60 % |
-| Hardcore | 2 | 100 % (la de la jam, unos 700 tramos sin chocar hasta el cohete) |
+| Dificultad | Vidas | Distancia por marcha | Velocidad | Tráfico |
+| :-- | :-: | :-: | :-: | :-: |
+| Fácil | 5 | 35 % de la original | 75 % | 55 % de los tramos |
+| Normal | 3 | 60 % | 90 % | 80 % |
+| Hardcore | 2 | 100 % (la de la jam, unos 700 tramos sin chocar hasta el cohete) | 100 % | 100 % (como en la jam) |
 
-Son valores de partida y no se han probado jugando.
+- **Velocidad** escala lo que avanzan el coche del jugador y los demás vehículos. Así el tráfico y los obstáculos se acercan más despacio y hay más tiempo para esquivar. El giro no cambia.
+- **Tráfico** es la probabilidad de que cada tramo nuevo de carretera traiga un vehículo u obstáculo; en la jam salía uno siempre. Los *power ups* no cambian.
+
+Son valores de partida: se han jugado partidas cortas, no un equilibrado a fondo.
 
 ## Cómo compilar
 
@@ -81,4 +85,5 @@ Build Web local en el navegador integrado (Chromium): intro, menú, selección d
 
 - El equilibrio de las dificultades: solo se ha jugado unos minutos.
 - Firefox, Safari y móviles.
-- *Reiniciar* y *Salir al menú* desde la pausa, el *power up* del *monster truck* y el cohete (corregidos en código, no vistos en partida).
+- El *power up* del *monster truck* y el cohete (corregidos en código, no vistos en partida).
+- Que el botón de sonido silencie también el audio de los vídeos: se silencia por código, pero no se ha podido escuchar.

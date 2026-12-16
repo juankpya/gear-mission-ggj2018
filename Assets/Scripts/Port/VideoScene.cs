@@ -38,7 +38,8 @@ public abstract class VideoScene : MonoBehaviour
         // En navegador la tecla o clic que desbloquea el audio puede volver a leerse
         // como pulsacion un momento despues: se ignora lo de los 2 primeros segundos.
         bool saltar = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Space) ||
-                      Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
+                      Input.GetKeyDown(KeyCode.Return) ||
+                      (Input.GetMouseButtonDown(0) && !GameFlow.RatonSobreBotonSonido());
         if (tiempo > 2f && saltar) Terminar("tecla");
         else if (tiempo > DuracionMaxima) Terminar("tiempo maximo");
     }

@@ -44,6 +44,51 @@ public class GameFlow : MonoBehaviour
         var go = new GameObject("GameFlow (port)");
         DontDestroyOnLoad(go);
         Instance = go.AddComponent<GameFlow>();
+        Silenciado = PlayerPrefs.GetInt(ClaveSilencio, 0) == 1;
+        AplicarSonido();
+    }
+
+    // ---------------------------------------------------------------- sonido
+
+    const string ClaveSilencio = "port.silencio";
+    public static bool Silenciado { get; private set; }
+
+    static void CambiarSilencio()
+    {
+        Silenciado = !Silenciado;
+        PlayerPrefs.SetInt(ClaveSilencio, Silenciado ? 1 : 0);
+        PlayerPrefs.Save();
+        AplicarSonido();
+    }
+
+    static void AplicarSonido()
+    {
+        AudioListener.volume = Silenciado ? 0f : 1f;
+        // El audio de los videos puede no pasar por el AudioListener: se silencia tambien aparte.
+        foreach (var vp in FindObjectsByType<VideoPlayer>())
+        {
+            if (vp.audioOutputMode == VideoAudioOutputMode.AudioSource)
+            {
+                var fuente = vp.GetTargetAudioSource(0);
+                if (fuente != null) fuente.mute = Silenciado;
+            }
+            else vp.SetDirectAudioMute(0, Silenciado);
+        }
+    }
+
+    // Esquina superior derecha, en coordenadas de la interfaz (alto de referencia 540).
+    static Rect BotonSonido(float ancho)
+    {
+        return new Rect(ancho - 128, 8, 120, 28);
+    }
+
+    // Para que un clic en el boton no salte un video ni pulse un boton del menu que haya detras.
+    public static bool RatonSobreBotonSonido()
+    {
+        if (!Desbloqueado) return false;
+        float escala = Screen.height / AltoReferencia;
+        var raton = new Vector2(Input.mousePosition.x / escala, (Screen.height - Input.mousePosition.y) / escala);
+        return BotonSonido(Screen.width / escala).Contains(raton);
     }
 
     void OnEnable() { SceneManager.sceneLoaded += AlCargarEscena; }
@@ -156,6 +201,8 @@ public class GameFlow : MonoBehaviour
             }
         }
         else videoActual = null;
+
+        AplicarSonido();
     }
 
     static RenderTexture texturaVideo;
@@ -204,8 +251,10 @@ public class GameFlow : MonoBehaviour
         // Solo en el menu principal. En la seleccion de dificultad se elige con los botones del
         // panel o con 1/2/3: el clic en los rotulos 3D se colaba por detras del panel y podia
         // empezar una dificultad distinta de la pulsada.
-        if (escena == GameSettings.Escenas.Menu && Input.GetMouseButtonUp(0))
+        if (escena == GameSettings.Escenas.Menu && Input.GetMouseButtonUp(0) && !RatonSobreBotonSonido())
             ClicEnBoton3D();
+
+        if (Input.GetKeyDown(KeyCode.M)) CambiarSilencio();
 
         if (escena == GameSettings.Escenas.Juego)
         {
@@ -232,7 +281,7 @@ public class GameFlow : MonoBehaviour
     // ---------------------------------------------------------------- interfaz (IMGUI)
 
     const float AltoReferencia = 540f;
-    GUIStyle estiloTitulo, estiloTexto, estiloBoton, estiloPequeno;
+    GUIStyle estiloTitulo, estiloTexto, estiloBoton, estiloPequeno, estiloBotonSonido;
     Texture2D blanco;
 
     void CrearEstilos()
@@ -246,6 +295,7 @@ public class GameFlow : MonoBehaviour
         estiloPequeno = new GUIStyle(GUI.skin.label) { fontSize = 12, alignment = TextAnchor.LowerCenter, wordWrap = true };
         estiloPequeno.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
         estiloBoton = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+        estiloBotonSonido = new GUIStyle(GUI.skin.button) { fontSize = 14 };
     }
 
     void Panel(Rect r, float opacidad)
@@ -287,6 +337,10 @@ public class GameFlow : MonoBehaviour
                 GUI.Label(new Rect(20, alto - 50, ancho - 40, 40), GameSettings.NotaPort, estiloPequeno);
                 break;
         }
+
+        // Al final, para que quede por encima del panel de pausa.
+        if (GUI.Button(BotonSonido(ancho), Silenciado ? "Sonido: NO (M)" : "Sonido: SÍ (M)", estiloBotonSonido))
+            CambiarSilencio();
     }
 
     void DibujarPartida(float ancho, float alto)
