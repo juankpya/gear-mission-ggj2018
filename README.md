@@ -50,7 +50,7 @@ Orden de escenas de la compilación (según `EditorBuildSettings`): `StartVideo`
 
 - `Assets/Standard Assets`: *Standard Assets* de Unity (CrossPlatformInput y Utility).
 - `Assets/CubeSpace`: paquete de efectos gratuito *CubeSpace Effects Free*.
-- 🔴 `Assets/Prefab/Metal Slug - Mission Complete.mp3`: una pista de la banda sonora de *Metal Slug*, **de SNK, no del equipo**. Está en el proyecto, así que se conserva por fidelidad, pero **no debe usarse ni mostrarse públicamente**. Esta es una razón más para mantener el repositorio privado.
+- **Quitado de esta copia pública:** el proyecto entregado incluía una pista de la banda sonora de *Metal Slug* (`Assets/Prefab/Metal Slug - Mission Complete.mp3`), que es de SNK y no del equipo. Se ha borrado de todo el historial de este repositorio (con su `.meta`), así que el prefab `Gear_6` aparece sin ese audio al abrir el proyecto. El resto es idéntico a la entrega. El original completo se conserva aparte, en privado.
 
 ## Equipo
 
