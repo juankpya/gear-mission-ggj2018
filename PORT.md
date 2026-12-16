@@ -59,7 +59,7 @@ Son valores de partida y no se han probado jugando.
 1. Instalar **Unity Hub** y **Unity 6** con el módulo **Web Build Support** (probado con 6000.7.0f1), y **ffmpeg** en el `PATH` (por ejemplo, `winget install Gyan.FFmpeg`).
 2. Abrir esta carpeta con Unity 6 en la rama `port-web`. La actualización del proyecto ya está hecha y subida.
 3. Menú **Port → 1. Configurar escenas y opciones Web**. Pone las seis escenas en el build, convierte los vídeos a H.264 en `Assets/StreamingAssets/Video` y configura la compresión Gzip con *Decompression Fallback*.
-4. Menú **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 43 MB).
+4. Menú **Port → 3. Compilar para navegador**. El resultado queda en `Builds/Web` (unos 40 MB).
 
 Los vídeos originales están en MPEG-4 Part 2, que los navegadores no reproducen; por eso hace falta ffmpeg. Si no está, se copian tal cual y en el navegador no se verán.
 
