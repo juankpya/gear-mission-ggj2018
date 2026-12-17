@@ -9,13 +9,19 @@ Un coche recorre una carretera infinita que cambia de ciudad a desierto y a hiel
 
 ![Portada](Assets/Images/portada%20gear%20mission.png)
 
+## Jugar en el navegador
+
+**<https://juan-carlos-molero.itch.io/gear-mission>**
+
+Versión para navegador publicada en itch.io en diciembre de 2026: el proyecto pasado a Unity 6 y compilado para WebGL, con pausa, vidas, *Game Over* y tres dificultades añadidas. Se juega con teclado, así que no sirve en el móvil. Su código está en la rama [`port-web`](https://github.com/juankpya/gear-mission-ggj2018/tree/port-web); `main` conserva la entrega de la jam.
+
 ## Estado de este repositorio
 
 Contiene **el proyecto Unity tal como se entregó a la jam** (`Gear Mission Full.zip`, subido el 28-01-2018 a las 17:38), recuperado en diciembre de 2026 de los servidores de la Global Game Jam. El ejecutable que se publicó (`gear mission.zip`, 31,7 MB) no está aquí: va aparte, fuera del repositorio.
 
 - **Unity 5.6.0f3** (`ProjectSettings/ProjectVersion.txt`).
 - Sin `Library/`, `obj/`, `.vs/`, `.csproj` ni `.sln`: Unity los regenera al abrir el proyecto.
-- **No se ha abierto ni ejecutado en Unity** tras la recuperación. Se ha comprobado el contenido, no que compile.
+- **No se ha abierto ni ejecutado en Unity** tras la recuperación. Se ha comprobado el contenido, no que compile. La rama `port-web` sí se abrió y compiló, ya en Unity 6.
 
 ### Historial
 
@@ -58,6 +64,8 @@ Según la ficha del juego en globalgamejam.org (nombres de usuario): czazuaga, D
 
 ## Enlaces
 
+- Jugar en el navegador (itch.io): <https://juan-carlos-molero.itch.io/gear-mission>
+- Ficha del proyecto en mi web: <https://juancarlosmolero.com/proyectos/gear-mission-global-game-jam-2018/>
 - Ficha original (ya no funciona): `https://v3.globalgamejam.org/2018/games/gear-mission`
 - Copia archivada del 30-05-2020: <http://web.archive.org/web/20200530034526/https://globalgamejam.org/2018/games/gear-mission>
 - Juegos de la sede en 2018: <http://web.archive.org/web/20190917102309/https://globalgamejam.org/2018/jam-sites/game-jam-odb/games>
